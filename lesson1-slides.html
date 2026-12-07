@@ -193,7 +193,7 @@ nav #next:disabled{animation:none;background:#c9d3d9;cursor:default}
 <main id="stage" aria-live="polite"></main>
 <aside id="toc" aria-label="목차"><h2>목차</h2><ol id="tocList"></ol><button id="tocTab" aria-label="목차 열기" title="목차">☰</button></aside>
 <nav>
-  <button id="home" aria-label="처음으로" title="처음으로"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.500L12 4l9 7.500"/><path d="M5.500 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg></button>
+  <button id="home" aria-label="첫 화면으로" title="첫 화면으로"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.500L12 4l9 7.500"/><path d="M5.500 10v10h13V10"/><path d="M10 20v-6h4v6"/></svg></button>
   <span id="tag"></span>
   <button id="voice" aria-label="낱말 읽어 주기" title="낱말 읽어 주기">🔊</button>
   <button id="full" aria-label="화면 가득" title="화면 가득"><svg viewBox="0 0 24 24" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
@@ -537,7 +537,7 @@ function prev(){if(step>0)step--;else if(cur>0){cur--;step=S[cur].steps-1}else r
 document.getElementById('next').onclick=function(){this.blur();next()};
 document.getElementById('prev').onclick=function(){this.blur();prev()};
 function goTo(i){cur=i;step=0;show()}
-document.getElementById('home').onclick=function(){this.blur();goTo(0)};
+document.getElementById('home').onclick=function(){location.href='index.html'};
 /* 목차 만들기 */
 var toc=document.getElementById('toc');
 S.forEach(function(sl,i){var li=document.createElement('li'),b=document.createElement('button');b.innerHTML='<b>'+(i+1)+'</b><span></span>';b.lastChild.textContent=sl.tag;
