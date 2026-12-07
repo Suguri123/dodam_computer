@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>컴퓨터와 친해지기</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 첫 화면: 차시(주제)마다 큰 버튼 하나. 열린 차시만 누를 수 있다.
+   차시를 열려면 아래 LESSONS에서 그 줄에 href를 적는다. */
+:root{
+  color-scheme:light;
+  --sky:#dff1f7; --paper:#ffffff; --ink:#1f3440; --soft:#5d7683;
+  --red:#e4572e; --blue:#2e7fd9; --yellow:#e8a90c; --ok:#2f9e63; --off:#eef3f5;
+  --display:"Jua","Malgun Gothic","맑은 고딕",sans-serif; --body:"Gowun Dodum","Malgun Gothic","맑은 고딕",sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:18px;word-break:keep-all;user-select:none}
+header{padding:28px 20px 8px;text-align:center}
+h1{font-family:var(--display);font-weight:400;font-size:clamp(34px,5vw,56px);margin:0}
+header p{margin:8px 0 0;font-size:22px;color:var(--soft)}
+main{max-width:1200px;margin:0 auto;padding:20px}
+.grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;width:100%;min-height:190px;padding:16px 12px;border:4px solid var(--ink);border-radius:22px;background:var(--paper);color:var(--ink);text-decoration:none;text-align:center;font-family:var(--display);box-shadow:0 6px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+a.card:hover{transform:translateY(-3px);box-shadow:0 9px 0 var(--ink)}
+a.card:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+a.card:focus-visible{outline:5px solid var(--yellow);outline-offset:3px}
+.num{font-size:20px;padding:4px 14px;border-radius:999px;background:var(--c,var(--ink));color:#fff}
+.pic{font-size:56px;line-height:1.1}
+.name{font-size:26px;line-height:1.25;text-wrap:balance}
+.go{font-family:var(--body);font-weight:700;font-size:18px;color:var(--ok)}
+.card.locked{background:var(--off);border-style:dashed;border-color:#9fb2bc;box-shadow:none;color:#8a9ca6;cursor:default}
+.card.locked .num{background:#9fb2bc}
+.card.locked .pic{filter:grayscale(1);opacity:.45}
+.card.locked .go{color:#8a9ca6}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>컴퓨터와 친해지기</h1>
+  <p>하고 싶은 것을 눌러요</p>
+</header>
+<main>
+  <ul class="grid" id="grid"></ul>
+</main>
+<script>
+// href가 있는 차시만 열린다. 새 차시를 열 때는 href: "파일이름.html" 을 적는다.
+const LESSONS = [
+  { pic:"🖥️", name:"컴퓨터와 인사하기", color:"#e4572e", href:"lesson1-slides.html" },
+  { pic:"🖱️", name:"마우스 ① 클릭",     color:"#2e7fd9", href:"mouse-game.html" },
+  { pic:"🧩", name:"마우스 ② 드래그" },
+  { pic:"🔤", name:"키보드 ① 글자 찾기" },
+  { pic:"⌨️", name:"키보드 ② 낱말 치기" },
+  { pic:"🎮", name:"키보드 ③ 낱말 게임" },
+  { pic:"✏️", name:"키보드 ④ 문장 치기" },
+  { pic:"🎨", name:"색칠하고 저장하기" },
+  { pic:"🔍", name:"검색해 보기" },
+  { pic:"🤖", name:"AI 체험" },
+  { pic:"🪪", name:"이름 카드 만들기" },
+  { pic:"🏅", name:"종합 미션" },
+];
+const grid = document.getElementById("grid");
+LESSONS.forEach((l, i) => {
+  const li = document.createElement("li");
+  const open = !!l.href;
+  const card = document.createElement(open ? "a" : "div");
+  card.className = "card" + (open ? "" : " locked");
+  if (open) { card.href = l.href; card.style.setProperty("--c", l.color); }
+  else card.setAttribute("aria-disabled", "true");
+  card.innerHTML =
+    `<span class="num">${i + 1}차시</span>` +
+    `<span class="pic" aria-hidden="true">${open ? l.pic : "🔒"}</span>` +
+    `<span class="name">${l.name}</span>` +
+    `<span class="go">${open ? "들어가기 ▶" : "다음에 열려요"}</span>`;
+  li.appendChild(card);
+  grid.appendChild(li);
+});
+</script>
+</body>
+</html>

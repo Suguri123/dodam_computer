@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>마우스 놀이터</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+/* 한 화면 앱: 위에 메뉴, 가운데 놀이 화면, 오른쪽에 마우스 그림. 왼쪽=빨강, 오른쪽=파랑, 휠=노랑으로 끝까지 통일 */
+:root{
+  color-scheme:light;
+  --sky:#dff1f7; --paper:#ffffff; --ink:#1f3440; --soft:#5d7683;
+  --left:#e4572e; --right:#2e7fd9; --wheel:#e8a90c; --ok:#2f9e63;
+  --display:"Jua","Malgun Gothic",sans-serif; --body:"Gowun Dodum","Malgun Gothic",sans-serif;
+  --b:120px;
+}
+:root.big{--b:170px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:18px;display:flex;flex-direction:column;user-select:none;word-break:keep-all}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:12px 20px;background:var(--paper);border-bottom:3px solid var(--ink)}
+h1{font-family:var(--display);font-weight:400;font-size:30px;margin:0 8px 0 0}
+.tabs,.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts{margin-left:auto}
+.tab,.opt{font-family:var(--display);font-size:20px;padding:10px 18px;border:3px solid var(--ink);border-radius:14px;background:var(--paper);min-height:52px}
+.tab[aria-pressed="true"],.opt[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+</style>
+<header>
+  <h1>마우스 놀이터</h1>
+  <div class="tabs" role="group" aria-label="놀이 고르기">
+    <button class="tab" id="tab-learn" data-mode="learn" aria-pressed="true">1. 눌러 보기</button>
+    <button class="tab" id="tab-pop" data-mode="pop" aria-pressed="false">2. 풍선 터뜨리기</button>
+    <button class="tab" id="tab-find" data-mode="find" aria-pressed="false">3. 숨은 동물 찾기</button>
+  </div>
+  <div class="opts" role="group" aria-label="크기">
+    <button class="opt" id="opt-size" aria-pressed="false">크게 보기</button>
+  </div>
+</header>
+
+<style>
+main{flex:1;min-height:0;display:flex;gap:16px;padding:16px 20px}
+#stage{flex:1;min-width:0;position:relative;background:var(--paper);border:3px solid var(--ink);border-radius:20px;overflow:hidden}
+aside{width:250px;flex:none;display:flex;flex-direction:column;gap:12px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:14px}
+#mouse{width:150px;height:auto}
+#mouse .part{fill:#eef3f5;stroke:var(--ink);stroke-width:4;transition:fill .15s}
+#mL.on{fill:var(--left)} #mR.on{fill:var(--right)} #mW.on{fill:var(--wheel)}
+#mL.need{fill:#f7c6b8} #mR.need{fill:#bcd8f5} #mW.need{fill:#f8e3a6}
+.legend{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;width:100%;font-size:17px}
+.legend li{display:flex;align-items:center;gap:8px}
+.dot{width:20px;height:20px;border-radius:50%;border:3px solid var(--ink);flex:none}
+#say{font-family:var(--display);font-size:22px;line-height:1.35;text-align:center;min-height:90px;text-wrap:balance;margin:0}
+#count{font-family:var(--display);font-size:20px;color:var(--soft);margin:0;text-align:center}
+@media (max-width:760px){main{flex-direction:column}aside{width:auto;flex-direction:row;flex-wrap:wrap;justify-content:center}#mouse{width:90px}#stage{min-height:340px}}
+</style>
+<main>
+  <section id="stage" aria-label="놀이 화면"></section>
+  <aside aria-label="마우스 그림">
+    <svg id="mouse" viewBox="0 0 160 230" role="img" aria-label="마우스. 왼쪽 버튼, 오른쪽 버튼, 가운데 휠">
+      <path class="part" d="M10 100 V150 a70 70 0 0 0 140 0 V100 Z"/>
+      <path class="part" id="mL" d="M10 100 V75 a65 65 0 0 1 60 -65 V100 Z"/>
+      <path class="part" id="mR" d="M150 100 V75 a65 65 0 0 0 -60 -65 V100 Z"/>
+      <rect class="part" id="mW" x="68" y="30" width="24" height="52" rx="12"/>
+    </svg>
+    <ul class="legend">
+      <li><span class="dot" style="background:var(--left)"></span>왼쪽 버튼 (빨강)</li>
+      <li><span class="dot" style="background:var(--right)"></span>오른쪽 버튼 (파랑)</li>
+      <li><span class="dot" style="background:var(--wheel)"></span>휠 굴리기 (노랑)</li>
+    </ul>
+    <p id="say" aria-live="polite"></p>
+    <p id="count"></p>
+  </aside>
+</main>
+
+<style>
+/* 1. 눌러 보기 */
+.learn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;padding:20px;text-align:center}
+.learn h2,.done h2{font-family:var(--display);font-weight:400;font-size:34px;margin:0;text-wrap:balance}
+.cards{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.card{width:190px;padding:18px 12px;border:3px solid var(--ink);border-radius:18px;font-family:var(--display);font-size:24px;background:var(--paper)}
+.card small{display:block;font-family:var(--body);font-size:16px;color:var(--soft);margin-top:6px}
+.card.got{color:#fff}
+.card.got small{color:#fff}
+#cL.got{background:var(--left)} #cR.got{background:var(--right)} #cW.got{background:var(--wheel);color:var(--ink)} #cW.got small{color:var(--ink)}
+/* 2. 풍선 */
+.levels{position:absolute;top:12px;left:12px;display:flex;gap:8px;z-index:2}
+.lv{font-family:var(--display);font-size:18px;padding:8px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--paper);min-height:46px}
+.lv[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.balloon{position:absolute;width:var(--b);height:calc(var(--b)*1.2);margin:0;padding:0;border:4px solid var(--ink);border-radius:50% 50% 50% 50%/45% 45% 55% 55%;font-family:var(--display);font-size:calc(var(--b)*.2);color:#fff;display:flex;align-items:center;justify-content:center;transform:scale(var(--s,1));transition:transform .15s}
+.balloon::after{content:"";position:absolute;top:100%;left:50%;width:3px;height:calc(var(--b)*.35);background:var(--ink)}
+.balloon[data-t="L"]{background:var(--left)} .balloon[data-t="R"]{background:var(--right)} .balloon[data-t="W"]{background:var(--wheel);color:var(--ink)}
+.float .balloon{animation:bob 4s ease-in-out infinite alternate}
+@keyframes bob{to{margin-top:-18px}}
+.balloon.no{animation:shake .35s}
+@keyframes shake{25%{margin-left:-10px}75%{margin-left:10px}}
+.balloon.pop{transform:scale(1.5);opacity:0;transition:transform .2s,opacity .2s}
+/* 3. 숨은 동물 */
+.find{position:absolute;inset:0;overflow-y:scroll;scrollbar-width:none}
+.find::-webkit-scrollbar{display:none}
+.field{position:relative;height:320%;background:linear-gradient(#cfeaf5 0 18%,#b9e3b0 18% 55%,#9fd39a 55% 80%,#e9d9a6 80%)}
+.thing{position:absolute;font-size:calc(var(--b)*.55);line-height:1;background:none;border:0;padding:6px;cursor:default}
+.animal{cursor:pointer;border-radius:50%}
+.animal.got{outline:6px solid var(--ok);background:#fff}
+.todo{position:absolute;top:12px;left:12px;right:12px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--paper);border:3px solid var(--ink);border-radius:14px;padding:8px 12px;font-family:var(--display);font-size:20px}
+.todo span.a{font-size:30px;opacity:.35}
+.todo span.a.got{opacity:1}
+.arrow{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;background:var(--wheel);border:3px solid var(--ink);border-radius:14px;padding:8px 16px;font-family:var(--display);font-size:20px}
+/* 끝 화면 */
+.done{position:absolute;inset:0;z-index:3;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:20px}
+.again{font-family:var(--display);font-size:24px;padding:14px 28px;border:3px solid var(--ink);border-radius:16px;background:var(--ok);color:#fff}
+</style>
+
+<script>
+(function(){
+var stage=document.getElementById('stage'),say=document.getElementById('say'),count=document.getElementById('count');
+var parts={L:document.getElementById('mL'),R:document.getElementById('mR'),W:document.getElementById('mW')};
+var NAME={L:'왼쪽 버튼',R:'오른쪽 버튼',W:'휠'};
+var mode='learn',level=0,ac=null,cleanup=null;
+
+function tell(t){say.textContent=t}
+function light(k){var p=parts[k];p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('on')},350)}
+function need(k){for(var x in parts)parts[x].classList.toggle('need',x===k)}
+function beep(f){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();var o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.15,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.18);o.start();o.stop(ac.currentTime+.2)}catch(e){}}
+function which(e){return e.button===0?'L':e.button===2?'R':e.button===1?'W':null}
+function el(tag,cls,txt){var n=document.createElement(tag);if(cls)n.className=cls;if(txt!=null)n.textContent=txt;return n}
+function done(title,restart){var d=el('div','done');d.appendChild(el('h2','',title));var b=el('button','again','다시 하기');b.id='btn-again';b.onclick=restart;d.appendChild(b);stage.appendChild(d);need(null);beep(880)}
+
+/* 오른쪽 버튼 메뉴와 휠 누르기 기본 동작은 놀이 화면에서 막는다 */
+stage.addEventListener('contextmenu',function(e){e.preventDefault()});
+stage.addEventListener('mousedown',function(e){if(e.button===1)e.preventDefault();var k=which(e);if(k)light(k)});
+stage.addEventListener('wheel',function(){light('W')},{passive:true});
+
+/* 1. 눌러 보기 */
+function learn(){
+  var got={},box=el('div','learn');
+  box.appendChild(el('h2','','이 안에서 마우스를 눌러 보고, 굴려 보세요'));
+  var cards=el('div','cards'),c={};
+  [['L','왼쪽 버튼','집게손가락으로 눌러요'],['R','오른쪽 버튼','가운뎃손가락으로 눌러요'],['W','휠','위아래로 굴려요']].forEach(function(r){
+    var d=el('div','card',r[1]);d.id='c'+r[0];d.appendChild(el('small','',r[2]));c[r[0]]=d;cards.appendChild(d)});
+  box.appendChild(cards);stage.appendChild(box);
+  tell('어떤 버튼인지 알려 줄게요');count.textContent='찾은 것 0 / 3';
+  function hit(k,msg){tell(msg);beep(k==='L'?520:k==='R'?660:780);if(!got[k]){got[k]=1;c[k].classList.add('got');var n=Object.keys(got).length;count.textContent='찾은 것 '+n+' / 3';if(n===3)setTimeout(function(){tell('세 가지를 모두 찾았어요!')},900)}}
+  function md(e){var k=which(e);if(k==='L')hit('L','왼쪽 버튼을 눌렀어요!');if(k==='R')hit('R','오른쪽 버튼을 눌렀어요!');if(k==='W')hit('W','휠을 눌렀어요! 굴려도 봐요')}
+  function wh(e){hit('W',e.deltaY<0?'휠을 위로 굴렸어요!':'휠을 아래로 굴렸어요!')}
+  box.addEventListener('mousedown',md);box.addEventListener('wheel',wh,{passive:true});
+}
+
+/* 2. 풍선 터뜨리기 */
+var LV=[{name:'쉬움',types:['L'],float:false},{name:'보통',types:['L','R'],float:false},{name:'도전',types:['L','R','W'],float:true}];
+function pop(){
+  var total=10,popped=0,made=Math.floor(Math.random()*3),cfg=LV[level];
+  var bar=el('div','levels');
+  LV.forEach(function(l,i){var b=el('button','lv',l.name);b.id='lv-'+i;b.setAttribute('aria-pressed',i===level);b.onclick=function(){level=i;start('pop')};bar.appendChild(b)});
+  stage.appendChild(bar);stage.classList.toggle('float',cfg.float);
+  var slots=[[8,22],[30,50],[52,20],[74,48],[18,62],[62,64],[40,24],[84,20]];
+  function free(){var used={};stage.querySelectorAll('.balloon').forEach(function(b){used[b.dataset.slot]=1});var f=[];slots.forEach(function(s,i){if(!used[i])f.push(i)});return f[Math.floor(Math.random()*f.length)]}
+  function hint(){var b=stage.querySelector('.balloon:not(.pop)');if(!b){need(null);return}need(b.dataset.t)}
+  function add(){
+    if(popped+stage.querySelectorAll('.balloon:not(.pop)').length>=total)return;
+    var t=cfg.types[made++%cfg.types.length],i=free(),b=el('button','balloon',t==='L'?'왼쪽':t==='R'?'오른쪽':'휠');
+    b.dataset.t=t;b.dataset.slot=i;b.style.left=slots[i][0]+'%';b.style.top=slots[i][1]+'%';b.style.animationDelay=(-Math.random()*4)+'s';
+    b.setAttribute('aria-label',NAME[t]+' 풍선');
+    if(t==='W'){b._s=.6;b.style.setProperty('--s',.6)}
+    b.addEventListener('mousedown',function(e){e.preventDefault();var k=which(e);
+      if(t==='W'){miss(b,'노란 풍선은 휠을 굴려서 바람을 넣어요');return}
+      if(k===t)burst(b);else miss(b,(t==='L'?'빨간':'파란')+' 풍선은 '+NAME[t]+'으로 눌러요')});
+    b.addEventListener('wheel',function(e){e.preventDefault();
+      if(t!=='W'){miss(b,(t==='L'?'빨간':'파란')+' 풍선은 '+NAME[t]+'으로 눌러요');return}
+      b._s+=.07;b.style.setProperty('--s',b._s);tell('바람이 들어가요! 더 굴려요');if(b._s>=1.25)burst(b)},{passive:false});
+    stage.appendChild(b);
+  }
+  function miss(b,msg){tell(msg);need(b.dataset.t);b.classList.remove('no');void b.offsetWidth;b.classList.add('no');beep(220)}
+  function burst(b){if(b.classList.contains('pop'))return;b.classList.add('pop');popped++;beep(700+Math.random()*200);tell('펑! 잘했어요');count.textContent='터뜨린 풍선 '+popped+' / '+total;
+    setTimeout(function(){b.remove();if(popped>=total){done('풍선 '+total+'개를 모두 터뜨렸어요!',function(){start('pop')})}else{add();hint()}},220)}
+  for(var n=0;n<4;n++)add();
+  tell(level===0?'빨간 풍선을 왼쪽 버튼으로 눌러요':level===1?'빨강은 왼쪽, 파랑은 오른쪽 버튼!':'노란 풍선은 휠을 굴려요');
+  count.textContent='터뜨린 풍선 0 / '+total;hint();
+  cleanup=function(){stage.classList.remove('float')};
+}
+
+/* 3. 숨은 동물 찾기: 휠로 화면을 내리고 왼쪽 버튼으로 누른다 */
+function find(){
+  var animals=['🐰','🐿️','🦔','🐸','🐢','🦆'],scenery=['🌳','🌲','🌿','🌷','🌻','🍄','🪨','🌾','🌼'];
+  var wrap=el('div','find'),field=el('div','field'),todo=el('div','todo','찾을 동물'),marks={},found=0;
+  animals.forEach(function(a){var s=el('span','a',a);marks[a]=s;todo.appendChild(s)});
+  for(var i=0;i<46;i++){var s=el('span','thing',i<3?'☁️':scenery[i%scenery.length]);s.style.left=(Math.random()*88+2)+'%';s.style.top=(i<3?Math.random()*10+4:Math.random()*76+20)+'%';field.appendChild(s)}
+  animals.forEach(function(a,i){var b=el('button','thing animal',a);b.setAttribute('aria-label','숨은 동물');b.style.left=(10+Math.random()*75)+'%';b.style.top=(24+i*12+Math.random()*5)+'%';
+    b.addEventListener('mousedown',function(e){e.preventDefault();if(which(e)!=='L'){tell('동물은 왼쪽 버튼으로 눌러요');need('L');beep(220);return}
+      if(b.classList.contains('got'))return;b.classList.add('got');marks[a].classList.add('got');found++;beep(760);tell('찾았다! '+a);count.textContent='찾은 동물 '+found+' / '+animals.length;
+      if(found===animals.length)setTimeout(function(){done('숨은 동물을 모두 찾았어요!',function(){start('find')})},700)});
+    field.appendChild(b)});
+  var arrow=el('div','arrow','휠을 아래로 굴려요');
+  wrap.appendChild(field);stage.appendChild(todo);stage.appendChild(wrap);stage.appendChild(arrow);
+  wrap.addEventListener('scroll',function(){var end=wrap.scrollTop+wrap.clientHeight>=wrap.scrollHeight-20;arrow.textContent=end?'휠을 위로 굴려요':wrap.scrollTop<20?'휠을 아래로 굴려요':'휠로 위아래를 살펴봐요';need(found<animals.length?'W':null)});
+  tell('휠을 굴려서 숨은 동물을 찾아요');count.textContent='찾은 동물 0 / '+animals.length;need('W');
+}
+
+function start(m){
+  if(cleanup){cleanup();cleanup=null}
+  mode=m;stage.textContent='';need(null);
+  document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.mode===m)});
+  ({learn:learn,pop:pop,find:find})[m]();
+}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){start(t.dataset.mode)}});
+document.getElementById('opt-size').onclick=function(){var on=document.documentElement.classList.toggle('big');this.setAttribute('aria-pressed',on)};
+start('learn');
+})();
+</script>
+</body>
+</html>
