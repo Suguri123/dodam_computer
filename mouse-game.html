@@ -39,6 +39,10 @@ h1{font-family:var(--display);font-weight:400;font-size:30px;margin:0 8px 0 0}
     <button class="tab" id="tab-learn" data-mode="learn" aria-pressed="true">1. 눌러 보기</button>
     <button class="tab" id="tab-pop" data-mode="pop" aria-pressed="false">2. 풍선 터뜨리기</button>
     <button class="tab" id="tab-find" data-mode="find" aria-pressed="false">3. 숨은 동물 찾기</button>
+    <a class="tab" id="tab-santa" href="https://santatracker.google.com/intl/ko/santascanvas.html" target="_blank" rel="noopener" title="산타 캔버스 (새 창으로 열려요)" style="display:inline-flex;align-items:center;color:inherit;text-decoration:none;border-color:var(--ok)">🎅 산타 캔버스</a>
+    <button class="tab" id="tab-abc" data-mode="abc" aria-pressed="false">4. 글자 찾기</button>
+    <button class="tab" id="tab-keys" data-mode="keys" aria-pressed="false">5. 키보드 눌러 보기</button>
+    <button class="tab" id="tab-type" data-mode="type" aria-pressed="false">6. 글자 풍선</button>
   </div>
   <div class="opts" role="group" aria-label="크기">
     <button class="opt" id="opt-size" aria-pressed="false">크게 보기</button>
@@ -63,13 +67,14 @@ aside{width:250px;flex:none;display:flex;flex-direction:column;gap:12px;align-it
 </style>
 <main>
   <section id="stage" aria-label="놀이 화면"></section>
-  <aside aria-label="마우스 그림">
+  <aside aria-label="도움말">
     <svg id="mouse" viewBox="0 0 160 230" role="img" aria-label="마우스. 왼쪽 버튼, 오른쪽 버튼, 가운데 휠">
       <path class="part" d="M10 100 V150 a70 70 0 0 0 140 0 V100 Z"/>
       <path class="part" id="mL" d="M10 100 V75 a65 65 0 0 1 60 -65 V100 Z"/>
       <path class="part" id="mR" d="M150 100 V75 a65 65 0 0 0 -60 -65 V100 Z"/>
       <rect class="part" id="mW" x="68" y="30" width="24" height="52" rx="12"/>
     </svg>
+    <div id="kbpic" aria-hidden="true">⌨️</div>
     <ul class="legend">
       <li><span class="dot" style="background:var(--left)"></span>왼쪽 버튼 (빨강)</li>
       <li><span class="dot" style="background:var(--right)"></span>오른쪽 버튼 (파랑)</li>
@@ -113,6 +118,38 @@ aside{width:250px;flex:none;display:flex;flex-direction:column;gap:12px;align-it
 .todo span.a{font-size:30px;opacity:.35}
 .todo span.a.got{opacity:1}
 .arrow{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);z-index:2;background:var(--wheel);border:3px solid var(--ink);border-radius:14px;padding:8px 16px;font-family:var(--display);font-size:20px}
+/* 4. 글자 찾기: 마우스로 화면 속 키보드에서 글자를 찾는다 */
+.abc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;padding:64px 16px 16px}
+.ask{display:flex;align-items:center;gap:22px;font-family:var(--display)}
+.ask .pic{font-size:76px;line-height:1}
+.ask .ch{font-size:88px;line-height:1;width:132px;height:132px;border:4px solid var(--ink);border-radius:22px;background:#f8e3a6;display:flex;align-items:center;justify-content:center}
+.ask .w{font-size:38px;text-align:left}
+.ask .w small{display:block;font-family:var(--body);font-size:22px;color:var(--soft)}
+.kb.letters{width:min(100%,980px)}
+.kb.letters .key{max-width:88px;height:calc(var(--kh)*1.35);font-size:calc(var(--kh)*.62)}
+.key.pick{cursor:pointer}
+/* 5·6. 키보드 놀이: 화면 속 키보드와 글자 풍선 */
+:root{--kh:50px} :root.big{--kh:62px}
+#kbpic{display:none;font-size:90px;line-height:1}
+body.kbmode #mouse,body.kbmode .legend{display:none}
+body.kbmode #kbpic{display:block}
+.kb{display:flex;flex-direction:column;gap:6px;width:min(100%,860px);flex:none}
+.krow{display:flex;gap:6px;justify-content:center}
+.key{flex:1 1 0;max-width:70px;height:var(--kh);border:3px solid var(--ink);border-radius:10px;background:#eef3f5;font-family:var(--display);font-size:calc(var(--kh)*.5);display:flex;align-items:center;justify-content:center;position:relative;transition:background .15s}
+.key small{position:absolute;right:5px;bottom:1px;font-family:var(--body);font-size:12px;color:var(--soft)}
+.key.wide{flex:1.9 1 0;max-width:130px;font-size:calc(var(--kh)*.38)}
+.key.space{flex:0 1 55%;max-width:none;font-size:calc(var(--kh)*.38)}
+.key.seen{background:#d5ecd9}
+.key.need{background:#f8e3a6}
+.key.got{background:var(--ok);color:#fff}
+.key.on{background:var(--wheel);color:var(--ink)}
+.keys{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:16px;text-align:center}
+.keys h2{font-family:var(--display);font-weight:400;font-size:34px;margin:0;text-wrap:balance}
+.show{font-family:var(--display);font-size:60px;line-height:1;min-height:92px;min-width:220px;padding:6px 30px;border:3px solid var(--ink);border-radius:18px;display:flex;align-items:center;justify-content:center}
+.type{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:64px 16px 16px}
+.sky{flex:1;min-height:0;align-self:stretch;position:relative;overflow:hidden}
+.type .balloon{--b:100px;top:6px;font-size:46px;cursor:default}
+:root.big .type .balloon{--b:130px;font-size:60px}
 /* 끝 화면 */
 .done{position:absolute;inset:0;z-index:3;background:var(--paper);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;text-align:center;padding:20px}
 .again{font-family:var(--display);font-size:24px;padding:14px 28px;border:3px solid var(--ink);border-radius:16px;background:var(--ok);color:#fff}
@@ -203,11 +240,126 @@ function find(){
   tell('휠을 굴려서 숨은 동물을 찾아요');count.textContent='찾은 동물 0 / '+animals.length;need('W');
 }
 
+/* 키보드 놀이 공통: 한/영 상태와 상관없이 글쇠 자리(e.code)로 알아본다 */
+var JAMO={Q:'ㅂ',W:'ㅈ',E:'ㄷ',R:'ㄱ',T:'ㅅ',Y:'ㅛ',U:'ㅕ',I:'ㅑ',O:'ㅐ',P:'ㅔ',A:'ㅁ',S:'ㄴ',D:'ㅇ',F:'ㄹ',G:'ㅎ',H:'ㅗ',J:'ㅓ',K:'ㅏ',L:'ㅣ',Z:'ㅋ',X:'ㅌ',C:'ㅊ',V:'ㅍ',B:'ㅠ',N:'ㅜ',M:'ㅡ'};
+function lk(s){return s.split('').map(function(c){return['Key'+c,JAMO[c],'',c]})}
+var KROWS=[
+  '1234567890'.split('').map(function(c){return['Digit'+c,c,'']}).concat([['Backspace','지우기','wide']]),
+  lk('QWERTYUIOP'),
+  lk('ASDFGHJKL').concat([['Enter','엔터','wide']]),
+  lk('ZXCVBNM'),
+  [['Space','스페이스','space']]
+];
+var LABEL={};KROWS.forEach(function(r){r.forEach(function(k){LABEL[k[0]]=k[1]})});
+var OTHER={ShiftLeft:'시프트',ShiftRight:'시프트',ControlLeft:'컨트롤',ControlRight:'컨트롤',AltLeft:'알트',AltRight:'알트',Tab:'탭',CapsLock:'캡스 락',Lang1:'한/영',Lang2:'한자',ArrowUp:'↑ 화살표',ArrowDown:'↓ 화살표',ArrowLeft:'← 화살표',ArrowRight:'→ 화살표'};
+function keyName(e){return e.key==='HangulMode'?'한/영':e.key==='HanjaMode'?'한자':LABEL[e.code]||OTHER[e.code]||null}
+/* onpick을 주면 마우스 왼쪽 버튼으로도 누를 수 있다. lettersOnly면 글자 세 줄만 크게 그린다 */
+function kb(onpick,lettersOnly){
+  var node=el('div','kb'+(lettersOnly?' letters':'')),keys={};
+  (lettersOnly?KROWS.slice(1,4):KROWS).forEach(function(r){var row=el('div','krow');r.forEach(function(k){if(lettersOnly&&!/^Key/.test(k[0]))return;var d=el('div','key'+(k[2]?' '+k[2]:''),k[1]);if(k[3])d.appendChild(el('small','',k[3]));keys[k[0]]=d;
+    if(onpick){d.classList.add('pick');d.addEventListener('mousedown',function(e){if(e.button===0)onpick(k[0],k[1])})}
+    row.appendChild(d)});node.appendChild(row)});
+  return{node:node,keys:keys,
+    flash:function(c){var p=keys[c];if(!p)return;p.classList.add('on');clearTimeout(p._t);p._t=setTimeout(function(){p.classList.remove('on')},300)},
+    need:function(c){for(var x in keys)keys[x].classList.toggle('need',x===c)}};
+}
+function listen(fn){
+  if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
+  function dn(e){if(e.ctrlKey||e.metaKey)return;var nm=keyName(e);if(!nm)return;e.preventDefault();if(e.repeat||stage.querySelector('.done'))return;fn(e.code,nm)}
+  function up(e){if(keyName(e))e.preventDefault()}
+  document.addEventListener('keydown',dn);document.addEventListener('keyup',up);
+  cleanup=function(){document.removeEventListener('keydown',dn);document.removeEventListener('keyup',up)};
+}
+
+/* 4. 글자 찾기: 낱말 그림과 글자를 보고, 화면 속 키보드에서 같은 글자를 마우스로 누른다 (진짜 키보드로 눌러도 된다) */
+var ABC=[['ㄱ','기역','기린','🦒'],['ㄴ','니은','나비','🦋'],['ㄷ','디귿','다람쥐','🐿️'],['ㄹ','리을','라면','🍜'],['ㅁ','미음','모자','🧢'],['ㅂ','비읍','바나나','🍌'],['ㅅ','시옷','사과','🍎'],['ㅇ','이응','오리','🦆'],['ㅈ','지읒','자동차','🚗'],['ㅊ','치읓','치즈','🧀'],['ㅋ','키읔','코끼리','🐘'],['ㅌ','티읕','토끼','🐰'],['ㅍ','피읖','포도','🍇'],['ㅎ','히읗','하마','🦛']];
+var VOW=[['ㅏ','아','아기','👶'],['ㅑ','야','야구','⚾'],['ㅓ','어','어묵','🍢'],['ㅕ','여','여우','🦊'],['ㅗ','오','오이','🥒'],['ㅛ','요','요요','🪀'],['ㅜ','우','우유','🥛'],['ㅠ','유','유령','👻'],['ㅡ','으','음악','🎵'],['ㅣ','이','이빨','🦷'],['ㅐ','애','애벌레','🐛'],['ㅔ','에','에취','🤧']];
+var JKEY={};for(var q in JAMO)JKEY[JAMO[q]]='Key'+q;
+var ALV=['자음','모음','섞어서'],alevel=0;
+function abc(){
+  var list=alevel===0?ABC.slice():alevel===1?VOW.slice():ABC.concat(VOW).sort(function(){return Math.random()-.5}).slice(0,10);
+  var i=0,timer=null,busy=false,dead=false;
+  var bar=el('div','levels');
+  ALV.forEach(function(l,n){var b=el('button','lv',l);b.id='alv-'+n;b.setAttribute('aria-pressed',n===alevel);b.onclick=function(){alevel=n;start('abc')};bar.appendChild(b)});
+  var box=el('div','abc'),ask=el('div','ask'),pic=el('span','pic'),ch=el('span','ch'),w=el('span','w'),K=kb(pick,true);
+  ask.appendChild(pic);ask.appendChild(ch);ask.appendChild(w);box.appendChild(ask);box.appendChild(K.node);stage.appendChild(bar);stage.appendChild(box);
+  function next(){
+    var c=list[i];busy=false;K.need(null);clearTimeout(timer);
+    pic.textContent=c[3];ch.textContent=c[0];w.textContent=c[2];w.appendChild(el('small','',c[1]));
+    tell(c[2]+'의 '+c[0]+'! 키보드 그림에서 찾아 눌러요');count.textContent='찾은 글자 '+i+' / '+list.length;need('L');
+    /* 자음·모음 단계는 조금 기다리면 자리를 노랗게 알려 준다 */
+    if(alevel<2)timer=setTimeout(function(){K.need(JKEY[c[0]])},5000);
+  }
+  function pick(code){
+    if(busy||dead||!/^Key/.test(code))return;
+    var c=list[i],want=JKEY[c[0]];K.flash(code);
+    if(code===want){
+      busy=true;clearTimeout(timer);K.need(null);K.keys[code].classList.add('got');beep(760);i++;
+      tell('딩동! '+c[0]+' 찾았어요');count.textContent='찾은 글자 '+i+' / '+list.length;
+      setTimeout(function(){if(dead)return;if(i>=list.length)done('글자 '+list.length+'개를 모두 찾았어요!',function(){start('abc')});else next()},900);
+    }else{beep(220);tell('거기는 '+LABEL[code]+'! '+c[0]+' 찾아봐요');K.need(want)}
+  }
+  listen(function(code){pick(code)});
+  var off=cleanup;cleanup=function(){dead=true;off();clearTimeout(timer)};
+  next();
+}
+
+/* 5. 키보드 눌러 보기: 아무 글쇠나 누르면 이름을 알려 준다. 스페이스·엔터·지우기를 찾는다. 화면 속 글쇠를 마우스로 눌러도 된다 */
+function keysMode(){
+  var got={},n=0,box=el('div','keys'),K=kb(press),show=el('div','show','?'),GOAL=['Space','Enter','Backspace'];
+  box.appendChild(el('h2','','키보드를 눌러 보세요'));box.appendChild(show);box.appendChild(K.node);stage.appendChild(box);
+  GOAL.forEach(function(g){K.keys[g].classList.add('need')});
+  tell('스페이스, 엔터, 지우기를 찾아봐요');count.textContent='찾은 것 0 / 3';
+  listen(press);
+  function press(code,name){
+    show.textContent=name;K.flash(code);if(K.keys[code])K.keys[code].classList.add('seen');
+    if(GOAL.indexOf(code)>=0&&!got[code]){
+      got[code]=1;n++;K.keys[code].classList.remove('need');K.keys[code].classList.add('got');beep(780);
+      tell(name+'를 찾았어요!');count.textContent='찾은 것 '+n+' / 3';
+      if(n===3)setTimeout(function(){tell('세 가지를 모두 찾았어요!')},900);
+    }else{beep(520);tell(name+' 눌렀어요!')}
+  }
+}
+
+/* 6. 글자 풍선: 풍선에 적힌 글자를 키보드에서 찾아 누른다 */
+var KLV=[{name:'쉬움',set:'ASDFGHJKL'},{name:'보통',set:'QWERTYUIOPASDFGHJKLZXCVBNM'},{name:'도전',set:'QWERTYUIOPASDFGHJKLZXCVBNM1234567890',nohint:true}],klevel=0;
+function type(){
+  var total=10,popped=0,made=0,last='',cfg=KLV[klevel],colors=['#2f9e63','#8a5cd6','#e0568f'],slots=[3,27,51,75];
+  var codes=cfg.set.split('').map(function(c){return(/\d/.test(c)?'Digit':'Key')+c});
+  var bar=el('div','levels');
+  KLV.forEach(function(l,i){var b=el('button','lv',l.name);b.id='klv-'+i;b.setAttribute('aria-pressed',i===klevel);b.onclick=function(){klevel=i;start('type')};bar.appendChild(b)});
+  var box=el('div','type'),sky=el('div','sky'),K=kb();
+  box.appendChild(sky);box.appendChild(K.node);stage.appendChild(bar);stage.appendChild(box);
+  function live(){return Array.prototype.slice.call(sky.querySelectorAll('.balloon:not(.pop)')).sort(function(x,y){return x.dataset.slot-y.dataset.slot})}
+  function hint(force){var b=live()[0];K.need(b&&(force||!cfg.nohint)?b.dataset.code:null)}
+  function add(){
+    if(popped+live().length>=total)return;
+    var usedC={},usedS={};sky.querySelectorAll('.balloon').forEach(function(b){usedC[b.dataset.code]=1;usedS[b.dataset.slot]=1});
+    var fc=codes.filter(function(c){return!usedC[c]&&c!==last}),fs=[];slots.forEach(function(s,i){if(!usedS[i])fs.push(i)});
+    var c=fc[Math.floor(Math.random()*fc.length)],i=fs[Math.floor(Math.random()*fs.length)],b=el('div','balloon',LABEL[c]);
+    b.dataset.code=c;b.dataset.slot=i;b.style.left=slots[i]+'%';b.style.background=colors[made++%colors.length];
+    sky.appendChild(b);
+  }
+  function burst(b){b.classList.add('pop');popped++;last=b.dataset.code;beep(700+Math.random()*200);tell('펑! 잘했어요');count.textContent='터뜨린 풍선 '+popped+' / '+total;K.need(null);
+    setTimeout(function(){b.remove();if(popped>=total){done('글자 풍선 '+total+'개를 모두 터뜨렸어요!',function(){start('type')})}else{add();hint()}},220)}
+  listen(function(code){
+    K.flash(code);
+    var hit=null;live().forEach(function(b){if(b.dataset.code===code)hit=b});
+    if(hit){burst(hit);return}
+    var b=live()[0];if(!b)return;
+    tell('풍선에 있는 글자를 찾아 눌러요');hint(true);beep(220);b.classList.remove('no');void b.offsetWidth;b.classList.add('no');
+  });
+  for(var n=0;n<4;n++)add();
+  tell(klevel===0?'풍선의 글자를 키보드에서 찾아 눌러요':klevel===1?'글자가 더 많아졌어요. 천천히 찾아요':'숫자도 나와요. 천천히 찾아요');
+  count.textContent='터뜨린 풍선 0 / '+total;hint();
+}
+
 function start(m){
   if(cleanup){cleanup();cleanup=null}
   mode=m;stage.textContent='';need(null);
+  document.body.classList.toggle('kbmode',m==='keys'||m==='type');
   document.querySelectorAll('.tab').forEach(function(t){t.setAttribute('aria-pressed',t.dataset.mode===m)});
-  ({learn:learn,pop:pop,find:find})[m]();
+  ({learn:learn,pop:pop,find:find,abc:abc,keys:keysMode,type:type})[m]();
 }
 document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){start(t.dataset.mode)}});
 document.getElementById('opt-size').onclick=function(){var on=document.documentElement.classList.toggle('big');this.setAttribute('aria-pressed',on)};
